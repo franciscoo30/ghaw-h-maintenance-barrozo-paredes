@@ -1,8 +1,26 @@
 # Mantenimiento de archivos Markdown en GitHub Agentic Workflows
 
-Paquete de réplica de la Etapa 2 de **Francisco Barrozo y Antonia Paredes**, Universidad de La Frontera.
+Paquete de réplica de la Etapa 3 · Versión 1.0.0
 
-Estudio observacional longitudinal del mantenimiento textual de workflows Markdown de GH-AW. Se distinguen el cuerpo de instrucciones, la configuración YAML y el archivo completo; se comparan resúmenes por repositorio según su lenguaje principal.
+**Francisco Barrozo y Antonia Paredes** · Universidad de La Frontera
+
+Este estudio longitudinal compara la evolución del cuerpo de instrucciones, la configuración YAML y el archivo Markdown completo de los flujos de GitHub Agentic Workflows (GH-AW). Los resultados se agrupan por repositorio y por lenguaje principal.
+
+## Artículo final
+
+[PDF de entrega](paper/barrozo_paredes_etapa3.pdf) · [Fuente LaTeX](paper/barrozo_paredes_etapa3.tex) · [Método y controles](ANALISIS.md)
+
+El artículo tiene cuatro páginas de contenido y una de referencias. El azul marca los cambios respecto del [fuente de la Etapa 2](paper/barrozo_paredes_etapa2.tex). El texto conservado volvió a negro. Se mantienen los archivos anteriores para facilitar la comparación.
+
+Para compilar el artículo desde la raíz del proyecto se necesita pdfLaTeX con la clase IEEEtran y soporte para español.
+
+```bash
+cd paper
+pdflatex -halt-on-error barrozo_paredes_etapa3.tex
+pdflatex -halt-on-error barrozo_paredes_etapa3.tex
+```
+
+En Overleaf, cargue el fuente de la Etapa 3 y la carpeta `figuras/` junto a él. Seleccione ese fuente como documento principal. La bibliografía está incluida en el archivo.
 
 ## Replicar el análisis
 
@@ -23,6 +41,7 @@ Para regenerar las imágenes PNG a 600 dpi:
 ```bash
 python -m pip install -r requirements-plots.txt
 python scripts/plot_results.py --output-dir paper/figuras
+mv paper/figuras/boxplot_statistics.json results/
 ```
 
 Los boxplots utilizan cuartiles de pandas con interpolación lineal y bigotes de Tukey a 1,5 IQR. Los círculos vacíos conservan los atípicos y sus repeticiones; el desplazamiento perpendicular al eje de valores es determinista y no altera las líneas. La figura de cambios incluye detalle de 0–80 líneas y rango completo. Las cajas con IQR cero se muestran como líneas.
@@ -33,14 +52,12 @@ Los boxplots utilizan cuartiles de pandas con interpolación lineal y bigotes de
 - `data/`: manifiesto y documentación atribuida del dataset; los Parquet crudos se descargan localmente y están excluidos de Git.
 - `results/`: métricas por versión, transición, historia y repositorio; resúmenes, sensibilidad sin Pulumi y evidencia de importaciones.
 - `ANALISIS.md`: definiciones, procedimiento, controles y limitaciones.
-- `paper/`: LaTeX, PDF y dos figuras del manuscrito vigente. El PDF aportado fue compilado con pdfTeX y tiene cuatro páginas de contenido y una de referencias.
+- `paper/`: fuentes y PDF de las etapas 2 y 3, junto con las dos figuras compartidas.
 - `CITATION.cff` y `.zenodo.json`: autores y metadatos de citación y archivo.
-
-Para importar el documento en Overleaf, cargue el `.tex` y la carpeta `paper/figuras/` conservando la ruta `figuras/` junto al fuente, y seleccione pdfLaTeX. Solo las correcciones respecto de la Etapa 1 están en azul; las incorporaciones están en negro.
 
 ## Resultados principales
 
-La revisión analizada contiene 262 repositorios, 604 historias, 2.820 versiones y 2.216 transiciones. Se observaron 954 transiciones con cambios efectivos del cuerpo, en 298 historias y 151 repositorios. La mediana de churn efectivo del cuerpo es 11 líneas; los 656 intervalos entre cambios sucesivos tienen mediana de 2,444 días. Las cifras completas y los controles están en `results/summary.json`.
+La revisión analizada contiene 262 repositorios, 604 historias, 2.820 versiones y 2.216 transiciones. Se observaron 954 transiciones con cambios efectivos del cuerpo, en 298 historias y 151 repositorios. La mediana de churn efectivo del cuerpo es 11 líneas; los 656 intervalos entre cambios sucesivos tienen mediana de 2,444 días. Al dar el mismo peso a cada una de las 188 historias con cambios repetidos, la mediana es de 4,911 días. Los resultados base están en `results/summary.json` y las comprobaciones de la Etapa 3 en `results/sensitivity.json`. Ambos se generan con `scripts/analyze.py`.
 
 La incorporación inicial no se considera mantenimiento. Un cambio efectivo modifica listas de líneas físicas de `splitlines()`. Los repositorios sin cambios del cuerpo no se agregan como churn cero a la distribución de cambios efectivos; sus denominadores se informan por separado.
 
@@ -52,10 +69,12 @@ El código tiene licencia [MIT](LICENSE). El manuscrito, las figuras y los resul
 
 Dataset original: P. Valenzuela-Toledo, T. Kehrer y S. Panichella, *GHAW-H: A Dataset of GitHub Agentic Workflow Histories*, v0.1.2, [DOI 10.5281/zenodo.22084012](https://doi.org/10.5281/zenodo.22084012). Ese DOI identifica el dataset original, no este paquete.
 
-## Citar y archivar este paquete
+## Cómo citar el paquete
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23176470.svg)](https://doi.org/10.5281/zenodo.23176470)
+[![DOI general del paquete](https://zenodo.org/badge/DOI/10.5281/zenodo.23176469.svg)](https://doi.org/10.5281/zenodo.23176469)
 
-Repositorio: [https://github.com/franciscoo30/ghaw-h-maintenance-barrozo-paredes](https://github.com/franciscoo30/ghaw-h-maintenance-barrozo-paredes).
+F. Barrozo y A. Paredes, *Mantenimiento de archivos Markdown en GitHub Agentic Workflows: paquete de réplica de la Etapa 3*, versión 1.0.0, Universidad de La Frontera, 2026. [Repositorio en GitHub](https://github.com/franciscoo30/ghaw-h-maintenance-barrozo-paredes).
 
-La release [`v0.1.0`](https://github.com/franciscoo30/ghaw-h-maintenance-barrozo-paredes/releases/tag/v0.1.0) del análisis y las figuras está archivada en [Zenodo](https://doi.org/10.5281/zenodo.23176470). Utilice los autores, la versión y el DOI de `CITATION.cff`. El fuente LaTeX de la rama `main` incorpora los enlaces reales después del archivado; el PDF incluido corresponde al manuscrito previo a la publicación del paquete y deberá recompilarse desde el fuente actualizado.
+El [DOI general de Zenodo](https://doi.org/10.5281/zenodo.23176469) dirige a la última versión publicada. Para reproducir el artículo de la Etapa 3, utilice la versión `v1.0.0`. Si cita una versión archivada concreta, use el DOI que figura en su registro de Zenodo.
+
+La [versión 0.1.0 de la Etapa 2](https://doi.org/10.5281/zenodo.23176470) conserva el análisis original. La versión 1.0.0 incorpora el artículo final y los análisis adicionales de [sensibilidad](results/sensitivity.json).

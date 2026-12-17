@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproduce the preliminary descriptive analysis of GHAW-H.
+"""Reproduce the descriptive analysis of GHAW-H.
 
 Units: observed history, version, linked consecutive transition, repository.
 Lines are physical text lines (including empty lines), using str.splitlines().
@@ -53,6 +53,46 @@ def describe(series):
 
 def median(series):
     return float(series.median()) if series.notna().any() else np.nan
+
+
+def sensitivity(obs, tr, events, latest, vid, hid):
+    """Additional checks for the final paper, separate from the archived outputs."""
+    bodies = obs.set_index(vid).body.map(
+        lambda text: [line.strip() for line in lines(text) if line.strip()])
+    changed = tr.loc[tr.body_changed]
+    retained = sum(bodies.at[old] != bodies.at[new]
+                   for old, new in zip(changed.old_version_id, changed.new_version_id))
+    repeated = events.loc[~events.first_event_in_history]
+    per_history = repeated.groupby(hid).elapsed_days.median()
+    assert len(repeated) == len(changed) - changed[hid].nunique()
+    assert len(per_history) == int(changed.groupby(hid).size().ge(2).sum())
+    without_owner = tr.loc[tr.content_changed & ~tr.repository_id.isin(
+        obs.loc[obs.repo_owner.eq("pulumi"), "repository_id"])]
+    yaml_only = without_owner.frontmatter_changed & ~without_owner.body_changed
+    single = latest.loc[latest.body_loc.eq(1)]
+    local = latest.loc[~latest.has_imports_field]
+    by_repo = local.groupby(["language", "repository_id"]).body_loc.median()
+    results = {
+        "body_changes_after_trimming_and_dropping_blank_lines": retained,
+        "churn_body_only": describe(changed.loc[~changed.frontmatter_changed, "body_churn"]),
+        "churn_body_with_yaml": describe(changed.loc[changed.frontmatter_changed, "body_churn"]),
+        "histories_with_one_body_change": int(changed.groupby(hid).size().eq(1).sum()),
+        "intervals_with_intermediate_versions": int(repeated.skipped_versions.gt(0).sum()),
+        "median_days_per_repeated_history": describe(per_history),
+        "without_pulumi": {
+            "effective_transitions": len(without_owner),
+            "yaml_only": int(yaml_only.sum()),
+            "yaml_only_share": float(yaml_only.mean()),
+            "body_churn": describe(without_owner.loc[without_owner.body_changed, "body_churn"])},
+        "one_line_final_bodies": {
+            "n": len(single), "with_imports": int(single.has_imports_field.sum()),
+            "pulumi": int(single.repo_owner.eq("pulumi").sum())},
+        "without_imports": {
+            "histories": len(local), "repositories": len(by_repo),
+            "body_size_by_language": {
+                lang: describe(group) for lang, group in by_repo.groupby(level="language")}}
+    }
+    (OUT / "sensitivity.json").write_text(json.dumps(results, indent=2, allow_nan=False) + "\n")
 
 
 def main():
@@ -229,7 +269,8 @@ def main():
         median_repo_effective_content_churn=("content_churn_median","median")).to_csv(OUT / "language_sensitivity_without_pulumi.csv")
     latest = latest.copy()
     latest["has_imports_field"] = latest.frontmatter.str.contains(r"(?m)^imports\s*:",regex=True)
-    latest["one_line_body"] = latest.body_loc.le(1)
+    latest["one_line_body"] = latest.body_loc.eq(1)
+    sensitivity(obs, tr, be, latest, vid, hid)
     latest.drop(columns=["content", "frontmatter", "body", "timestamp"]).to_csv(OUT / "latest_version_features.csv",index=False)
     latest.groupby("language").agg(histories=(hid,"size"),
         imports_field_histories=("has_imports_field","sum"),one_line_body_histories=("one_line_body","sum")).to_csv(OUT / "language_imports_audit.csv")

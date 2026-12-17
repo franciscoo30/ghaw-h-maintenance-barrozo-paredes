@@ -1,8 +1,8 @@
 cff-version: 1.2.0
-message: "Si utiliza el software de este paquete de réplica, cite esta versión. MIT se aplica al código; el documento y los resultados propios usan CC BY 4.0, según LICENSE-DOCUMENTS.md."
-title: "Mantenimiento de archivos Markdown en GitHub Agentic Workflows: paquete de réplica de la Etapa 2"
+message: "Para citar el paquete, indique la versión utilizada. El DOI general reúne todas las versiones en Zenodo."
+title: "Mantenimiento de archivos Markdown en GitHub Agentic Workflows: paquete de réplica de la Etapa 3"
 type: software
-version: 0.1.0
+version: 1.0.0
 authors:
   - family-names: Barrozo
     given-names: Francisco
@@ -10,7 +10,7 @@ authors:
   - family-names: Paredes
     given-names: Antonia
     affiliation: Universidad de La Frontera
-abstract: "Análisis descriptivo reproducible de mantenimiento textual de archivos Markdown en GHAW-H, separado por cuerpo y configuración, con comparación contextual por repositorio."
+abstract: "Estudio longitudinal del mantenimiento de archivos Markdown en GitHub Agentic Workflows. Se compararon 2.820 versiones de 604 archivos en 262 repositorios de GHAW-H. De las 2.216 transiciones observadas, 954 modificaron el cuerpo de instrucciones y 1.260 solo la configuración YAML. El análisis distingue los cambios por componente y examina cómo varían los resultados al considerar el formato, la frecuencia de edición por historia, las importaciones y la composición de los grupos de repositorios."
 keywords:
   - GitHub Agentic Workflows
   - GHAW-H
@@ -18,5 +18,4 @@ keywords:
   - minería de repositorios
 license: MIT
 repository-code: "https://github.com/franciscoo30/ghaw-h-maintenance-barrozo-paredes"
-doi: 10.5281/zenodo.23176470
-date-released: 2026-10-05
+doi: 10.5281/zenodo.23176469

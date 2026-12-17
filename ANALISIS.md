@@ -1,4 +1,6 @@
-# Análisis reproducible — Etapa 2
+# Análisis reproducible de la Etapa 3
+
+Versión del paquete de réplica `1.0.0` · [DOI general de Zenodo](https://doi.org/10.5281/zenodo.23176469)
 
 ## Fuente y unidades
 
@@ -32,12 +34,9 @@ python3 -m venv .venv
 .venv/bin/python scripts/analyze.py
 ```
 
-No se requieren credenciales de Hugging Face o GitHub. El script descarga
-directamente los mismos Parquet que los enlaces `hf://` indicados por el
-profesor, pero fija la revisión para que posteriores cambios de `main` no
-modifiquen los resultados. En la ejecución local se usó el runtime Python
-3.12.14, pandas 2.2.3, NumPy 2.3.5 y pyarrow 23.0.1. El pyarrow instalado
-localmente en `.deps/` se excluye de cualquier publicación.
+La descarga pública de GHAW-H utiliza una revisión fija para que los cambios
+posteriores del conjunto de datos no modifiquen los resultados. El entorno
+de referencia usa Python 3.12.14, pandas 2.2.3, NumPy 2.3.5 y pyarrow 23.0.1.
 
 ## Operacionalización
 
@@ -90,7 +89,7 @@ localmente en `.deps/` se excluye de cualquier publicación.
   y 570 ambos componentes (25,75%).
 - Hay 954 transiciones con cambio del cuerpo, 1.830 con cambio del YAML.
   La mediana de churn entre cambios efectivos del cuerpo es 11 líneas
-  [Q1=4; Q3=31,75]. El mediano churn efectivo del YAML es 3 [2;9].
+  [Q1=4; Q3=31,75]. La mediana del churn efectivo del YAML es 3 [2;9].
 - Las 604 últimas versiones por historia tienen mediana de 143,5 líneas
   totales [58;235], 85,5 de cuerpo [23;173] y 35 de YAML [22;62].
 - Los 656 intervalos entre cambios efectivos del cuerpo tienen mediana
@@ -117,14 +116,56 @@ inferir falta de mantención. No hay medidas de calidad de salida,
 autores del cambio, costo laboral, ni motivo del mantenimiento.
 
 En las últimas versiones, 218/604 tienen un campo `imports:` y las
-96/604 con cuerpo de una línea importan instrucciones. LOC local no
+96/604 con cuerpo de una línea declaran importaciones. LOC local no
 incluye los archivos importados y puede subestimar el tamaño de las
 instrucciones ejecutadas. 497/604 contenidos finales son distintos;
-hay reutilización de plantillas. Pulumi concentra 52/262 repositorios
+la repetición de textos es compatible con la reutilización de plantillas. Pulumi concentra 52/262 repositorios
 (28 Go, 20 Makefile, 3 TypeScript y 1 Shell). Por ello las diferencias
 descriptivas entre lenguajes también reflejan organizaciones, adopción,
 plantillas e importaciones. Una sensibilidad que excluye Pulumi se
 entrega en `results/language_sensitivity_without_pulumi.csv`.
+
+## Comprobaciones de la Etapa 3
+
+El análisis conserva los resultados base y genera además
+[`results/sensitivity.json`](results/sensitivity.json) con la misma revisión de GHAW-H.
+
+### RQ1. Frecuencia y magnitud
+
+- **Tabla I.** Al separar las 954 ediciones del cuerpo por la presencia de
+  cambios en YAML, las 384 ediciones exclusivas del cuerpo tienen una mediana
+  de 8 líneas (Q1 de 3 y Q3 de 23). Las 570 conjuntas tienen una mediana
+  de 14 (Q1 de 5,25 y Q3 de 40). Se mide solo el cuerpo en ambos grupos.
+- **Formato.** Se vuelve a comparar el cuerpo de cada par con cambios tras
+  aplicar `strip()` a cada línea y omitir las que quedan vacías. Persisten
+  923 de 954 cambios. Esta variante puede eliminar sangría significativa.
+- **Recurrencia.** En 110 historias hubo una sola edición del cuerpo y en
+  188 hubo dos o más. Al excluir el primer evento de cada historia quedan
+  656 intervalos, de los cuales 180 contienen versiones intermedias. La mediana
+  conjunta es 2,444 días. La mediana de las 188 medianas por historia es
+  4,911 días. Para reproducir estas dos cifras a partir de los CSV se usa
+  `body_change_events.csv` con `first_event_in_history=False`.
+- **Ejemplo de CloudStack.** En la historia 2, las versiones con ID 3 y 4
+  mantienen el cuerpo en 23 líneas. La transición registra una adición y
+  una eliminación en el cuerpo y seis líneas editadas en YAML. El cambio
+  de título puede verificarse consultando las instantáneas 3 y 4 de
+  `source_markdown_file_snapshot` tras descargar el corpus.
+
+### RQ2. Variación entre repositorios
+
+- **Tabla II.** Las seis primeras filas de `language_summary.csv` ordenadas
+  por cantidad de repositorios determinan los grupos mostrados. Para la
+  última columna se excluyen las 218 versiones finales con la clave
+  `imports` detectada al comienzo de línea en YAML. Se recalculan
+  las medianas por repositorio y luego por lenguaje. Se conservan 386
+  historias en 192 repositorios. Las 96 historias con cuerpo final de una
+  línea están en Pulumi y todas declaran importaciones. No se recorre el
+  contenido importado.
+- **Organización.** Partiendo del conjunto completo se excluyen por separado
+  los 52 repositorios de Pulumi. Las medianas por lenguaje están en
+  `language_sensitivity_without_pulumi.csv`. En el conjunto restante,
+  1.258 de 2.204 transiciones efectivas cambian exclusivamente YAML y las
+  946 que modifican el cuerpo tienen una mediana de 11 líneas editadas.
 
 ## Archivos resultantes
 
@@ -143,7 +184,8 @@ La documentación del dataset declara CC BY 4.0 para metadatos del
 release y aclara que cada contenido fuente conserva su licencia original.
 Los Parquet crudos se descargan para análisis local, se excluyen con
 `.gitignore` y no deben añadirse automáticamente a GitHub o Zenodo.
-Los resultados agregados y el código permiten reproducción desde los
-enlaces públicos. El DOI `10.5281/zenodo.22084012` identifica el dataset
-original, no este paquete de réplica. El repositorio de este paquete es https://github.com/franciscoo30/ghaw-h-maintenance-barrozo-paredes.
-La release v0.1.0 está archivada con DOI propio: https://doi.org/10.5281/zenodo.23176470.
+El [conjunto de datos original](https://doi.org/10.5281/zenodo.22084012)
+corresponde a GHAW-H v0.1.2. El [paquete de réplica en GitHub](https://github.com/franciscoo30/ghaw-h-maintenance-barrozo-paredes)
+identifica la Etapa 3 con la versión `v1.0.0`. El DOI general agrupa las
+versiones publicadas en Zenodo. Para comparar el análisis con la Etapa 2,
+consulte la [versión archivada v0.1.0](https://doi.org/10.5281/zenodo.23176470).

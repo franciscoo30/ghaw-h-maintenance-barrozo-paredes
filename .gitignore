@@ -9,3 +9,7 @@ data/raw/
 *.log
 *.out
 *.synctex.gz
+
+# Material de evaluación local
+/Artículo_científico.docx
+/Criterios para la revisión de artículos científicos en Ingeniería de Software.docx
