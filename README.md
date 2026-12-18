@@ -1,6 +1,6 @@
 # Mantenimiento de archivos Markdown en GitHub Agentic Workflows
 
-Paquete de réplica de la Etapa 3 · Versión 1.0.0
+Paquete de réplica de la Etapa 3 · Versión 1.0.1
 
 **Francisco Barrozo y Antonia Paredes** · Universidad de La Frontera
 
@@ -73,8 +73,8 @@ Dataset original: P. Valenzuela-Toledo, T. Kehrer y S. Panichella, *GHAW-H: A Da
 
 [![DOI general del paquete](https://zenodo.org/badge/DOI/10.5281/zenodo.23176469.svg)](https://doi.org/10.5281/zenodo.23176469)
 
-F. Barrozo y A. Paredes, *Mantenimiento de archivos Markdown en GitHub Agentic Workflows: paquete de réplica de la Etapa 3*, versión 1.0.0, Universidad de La Frontera, 2026. [Repositorio en GitHub](https://github.com/franciscoo30/ghaw-h-maintenance-barrozo-paredes).
+F. Barrozo y A. Paredes, *Mantenimiento de archivos Markdown en GitHub Agentic Workflows: paquete de réplica de la Etapa 3*, versión 1.0.1, Universidad de La Frontera, 2026. [Repositorio en GitHub](https://github.com/franciscoo30/ghaw-h-maintenance-barrozo-paredes).
 
-El [DOI general de Zenodo](https://doi.org/10.5281/zenodo.23176469) dirige a la última versión publicada. Para reproducir el artículo de la Etapa 3, utilice la versión `v1.0.0`. Si cita una versión archivada concreta, use el DOI que figura en su registro de Zenodo.
+El [DOI general de Zenodo](https://doi.org/10.5281/zenodo.23176469) dirige a la última versión publicada. Para reproducir el artículo de la Etapa 3, utilice la versión `v1.0.1`. Si cita una versión archivada concreta, use el DOI que figura en su registro de Zenodo.
 
-La [versión 0.1.0 de la Etapa 2](https://doi.org/10.5281/zenodo.23176470) conserva el análisis original. La versión 1.0.0 incorpora el artículo final y los análisis adicionales de [sensibilidad](results/sensitivity.json).
+La [versión 0.1.0 de la Etapa 2](https://doi.org/10.5281/zenodo.23176470) conserva el análisis original. La [versión 1.0.0](https://doi.org/10.5281/zenodo.25342958) incorpora los análisis de [sensibilidad](results/sensitivity.json). La versión 1.0.1 actualiza el manuscrito en PDF y LaTeX y conserva los datos, los scripts y los resultados de la versión 1.0.0.

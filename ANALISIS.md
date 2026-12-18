@@ -1,6 +1,6 @@
 # Análisis reproducible de la Etapa 3
 
-Versión del paquete de réplica `1.0.0` · [DOI general de Zenodo](https://doi.org/10.5281/zenodo.23176469)
+Versión del paquete de réplica `1.0.1` · [DOI general de Zenodo](https://doi.org/10.5281/zenodo.23176469)
 
 ## Fuente y unidades
 
@@ -186,6 +186,6 @@ Los Parquet crudos se descargan para análisis local, se excluyen con
 `.gitignore` y no deben añadirse automáticamente a GitHub o Zenodo.
 El [conjunto de datos original](https://doi.org/10.5281/zenodo.22084012)
 corresponde a GHAW-H v0.1.2. El [paquete de réplica en GitHub](https://github.com/franciscoo30/ghaw-h-maintenance-barrozo-paredes)
-identifica la Etapa 3 con la versión `v1.0.0`. El DOI general agrupa las
+identifica la Etapa 3 con la versión `v1.0.1`. El DOI general agrupa las
 versiones publicadas en Zenodo. Para comparar el análisis con la Etapa 2,
 consulte la [versión archivada v0.1.0](https://doi.org/10.5281/zenodo.23176470).

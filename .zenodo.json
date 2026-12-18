@@ -1,6 +1,6 @@
 {
   "title": "Mantenimiento de archivos Markdown en GitHub Agentic Workflows: paquete de réplica de la Etapa 3",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "upload_type": "software",
   "access_right": "open",
   "license": "mit",
@@ -15,7 +15,7 @@
       "affiliation": "Universidad de La Frontera"
     }
   ],
-  "description": "Estudio longitudinal del mantenimiento de archivos Markdown en GitHub Agentic Workflows. Se compararon 2.820 versiones de 604 archivos en 262 repositorios de GHAW-H. De las 2.216 transiciones observadas, 954 modificaron el cuerpo de instrucciones y 1.260 solo la configuración YAML. El análisis distingue los cambios por componente y examina cómo varían los resultados al considerar el formato, la frecuencia de edición por historia, las importaciones y la composición de los grupos de repositorios. El paquete incluye el artículo final de la Etapa 3, el código de descarga y análisis, el manifiesto de datos, las figuras y las métricas reproducibles. El código se distribuye bajo MIT y el artículo, las figuras y los resultados propios bajo CC BY 4.0. Los archivos originales de GHAW-H se descargan por separado.",
+  "description": "Estudio longitudinal del mantenimiento de archivos Markdown en GitHub Agentic Workflows. Se compararon 2.820 versiones de 604 archivos en 262 repositorios de GHAW-H. De las 2.216 transiciones observadas, 954 modificaron el cuerpo de instrucciones y 1.260 solo la configuración YAML. El análisis distingue los cambios por componente y examina cómo varían los resultados al considerar el formato, la frecuencia de edición por historia, las importaciones y la composición de los grupos de repositorios. Esta versión incorpora el manuscrito revisado de la Etapa 3 en PDF y LaTeX. Los datos, los scripts y los resultados se mantienen sin cambios respecto a la versión 1.0.0. El paquete incluye el código de descarga y análisis, el manifiesto de datos, las figuras y las métricas reproducibles. El código se distribuye bajo MIT y el artículo, las figuras y los resultados propios bajo CC BY 4.0. Los archivos originales de GHAW-H se descargan por separado.",
   "keywords": [
     "GitHub Agentic Workflows",
     "GHAW-H",
