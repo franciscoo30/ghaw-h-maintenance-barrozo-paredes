@@ -1,14 +1,11 @@
-% Compilar dos veces con pdfLaTeX desde paper/. Conservar figuras/ junto al .tex.
-% Base de comparación: barrozo_paredes_etapa2.tex, commit 402c4a1.
-% Negro: texto conservado (se eliminó el marcado de la etapa anterior).
-% Azul: redacción, datos y referencias añadidos o corregidos para la Etapa 3.
 \documentclass[conference,a4paper]{IEEEtran}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[spanish,es-tabla]{babel}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
 \usepackage{cite}
 \usepackage{amsmath,booktabs,array,xcolor}
 \usepackage{graphicx}
+\usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdfauthor={Francisco Barrozo y Antonia Paredes},
   pdftitle={Mantenimiento de archivos Markdown en GitHub Agentic Workflows: un estudio empírico de su evolución con GHAW-H},
@@ -27,6 +24,8 @@
 \urlstyle{same}
 \setlength{\emergencystretch}{1em}
 \renewcommand{\IEEEkeywordsname}{\corr{Palabras clave}}
+\newcommand{\figcambios}{figuras/boxplot_cambios.png}
+\newcommand{\figlenguajes}{figuras/boxplot_lenguajes.png}
 \pagestyle{plain}
 
 \begin{document}
@@ -42,72 +41,74 @@
 \thispagestyle{plain}
 
 \begin{abstract}
-Los archivos Markdown de GitHub Agentic Workflows contienen instrucciones y configuración que requieren mantenimiento junto al repositorio. \corr{Para identificar las revisiones que afectan al cuerpo de instrucciones, comparamos 2.820 versiones de 604 archivos en 262 repositorios de GHAW-H.} En 2.216 transiciones enlazadas, 954 cambian líneas del cuerpo Markdown y 1.260 modifican solamente la configuración YAML. Los cambios efectivos del cuerpo presentan una mediana de 11 líneas añadidas más eliminadas. \corr{El intervalo mediano entre ediciones del cuerpo es de 2,44 días. En proyectos Go, la mediana del tamaño del cuerpo pasa de 1 a 77 líneas al excluir una organización. Estos resultados muestran la importancia de distinguir los componentes editados y considerar qué proyectos integran cada grupo.}
+\corr{En GitHub Agentic Workflows, la configuración y las instrucciones del agente comparten un archivo Markdown. Para distinguir los cambios de cada componente, se realizó un estudio observacional longitudinal de 2.820 versiones de 604 archivos en 262 repositorios de GHAW-H. En el 56,9\,\% de las 2.214 transiciones con cambios de líneas solo se modificó el encabezado YAML. Las 954 ediciones del cuerpo tuvieron una mediana de 11 líneas. En los archivos con ediciones repetidas, el intervalo mediano fue de 2,44 días. En Go, la mediana del tamaño del cuerpo pasó de 1 a 77 líneas al excluir los repositorios de Pulumi. Estos resultados muestran por qué conviene distinguir qué componente se edita y qué proyectos se comparan.}
 \end{abstract}
 \begin{IEEEkeywords}
 mantenimiento de software, workflows agénticos, evolución textual, minería de repositorios.
 \end{IEEEkeywords}
 
 \section{Introducción}
-\corr{En GitHub Agentic Workflows (GH-AW), un archivo Markdown especifica la tarea del agente. El encabezado} YAML configura permisos, herramientas y disparadores, mientras el cuerpo contiene instrucciones en lenguaje natural. Los archivos fuente se vinculan con workflows de GitHub Actions mediante archivos \texttt{.lock.yml}. \corr{Contar versiones del archivo completo puede inducir a error al estimar cuántas veces se revisaron las instrucciones.}
+\corr{En GitHub Agentic Workflows (GH-AW), cada flujo se describe en un archivo Markdown. El encabezado} YAML configura permisos, herramientas y disparadores, mientras el cuerpo contiene instrucciones en lenguaje natural. Los archivos fuente se vinculan con workflows de GitHub Actions mediante archivos \texttt{.lock.yml}\footnote{\corr{Estructura técnica de GH-AW en \url{https://github.github.io/gh-aw/reference/workflow-structure/}.}}.
 
-\corr{Por ejemplo, cambiar los permisos puede alterar las operaciones disponibles para el agente sin tocar el cuerpo. A la inversa, sustituir una línea de instrucciones por otra modifica el cuerpo sin que el archivo crezca. Un equipo que supervise solo el número de versiones o la longitud del archivo perderá esa distinción.}
-
-\corr{Cuantificamos qué componente cambia en cada revisión, cuántas líneas del cuerpo se editan y cuánto tiempo transcurre entre ediciones. Luego comparamos los repositorios por lenguaje principal y evaluamos la sensibilidad de los resultados a la composición de los grupos.}
+\corr{Un cambio de permisos puede dejar intactas las instrucciones. Del mismo modo, reemplazar una línea por otra puede alterar el contenido del cuerpo sin que varíe su tamaño.} \corr{El estudio cuantifica los errores que surgen al contar las ediciones en ambos casos. Si se consideran todas las revisiones del archivo, se incluyen ajustes exclusivos de YAML. Si solo se observa el tamaño, pasan inadvertidas las ediciones que conservan el número de líneas.}
 
 \section{Trabajos relacionados}
-Chatlatanagulchai et al. estudian 2.303 archivos de contexto en 1.925 repositorios, incluidos \texttt{AGENTS.md}, \texttt{CLAUDE.md} y \texttt{copilot-instructions.md} \cite{agentreadmes}. \corr{Según la herramienta, entre el 59\,\% y el 67\,\% de los archivos aparecen en más de un commit. Los autores observan que predominan las adiciones sobre las eliminaciones.} \corr{Retomamos la frecuencia de revisión y el volumen de edición. En GH-AW distinguimos además las revisiones exclusivas de configuración.}
+Chatlatanagulchai et al. estudian 2.303 archivos de contexto en 1.925 repositorios, incluidos \texttt{AGENTS.md}, \texttt{CLAUDE.md} y \texttt{copilot-instructions.md} \cite{agentreadmes}. \corr{Según la herramienta, entre el 59\,\% y el 67\,\% de los archivos aparecen en más de un commit. Los autores observan que predominan las adiciones sobre las eliminaciones.}
 
-\corr{Jiang y Nam clasificaron las reglas de Cursor de 401 repositorios en cinco categorías. El 64\,\% de los repositorios incluía convenciones propias del lenguaje o del entorno de desarrollo \cite{jiang2026}. Esto motiva examinar el lenguaje principal como indicador del contexto del proyecto. La etiqueta describe al repositorio, pues todos los flujos estudiados se escriben en Markdown.}
+\corr{En 401 repositorios, Jiang y Nam analizaron las reglas de Cursor. El 64\,\% de los proyectos incluía convenciones propias del lenguaje, del \textit{framework} o de las bibliotecas utilizadas \cite{jiang2026}. De ahí el interés por comparar los proyectos según su lenguaje principal, aun cuando todos los archivos analizados son Markdown.}
 
-\corr{En el ámbito de la automatización, Rostami Mazrae et al. analizaron 267.955 historias de GitHub Actions en 49.258 repositorios. Encontraron que cerca de tres cuartas partes de los conjuntos de cambios contenían una sola modificación y que predominaban los ajustes a la configuración y la especificación de tareas \cite{evolution}. Su unidad de cambio se basa en la estructura de los flujos YAML. En GH-AW podemos observar además el texto que describe la tarea antes de la compilación.}
+\corr{En GitHub Actions, el análisis de Rostami Mazrae et al. abarcó 267.955 historiales de 49.258 repositorios. Cerca de tres de cada cuatro revisiones incluían un solo cambio. Predominaron los ajustes de configuración y de definición de tareas en YAML \cite{evolution}.}
 
-\corr{Cardoen et al. detectaron fragmentos duplicados en dos tercios de 118.000 flujos de GitHub Actions \cite{clones}. Si varios proyectos reutilizan instrucciones mediante importaciones en vez de copias locales, el archivo que las importa puede ser muy breve. Por eso evaluamos también el tamaño de los cuerpos sin importaciones declaradas.}
+\corr{Cardoen et al. hallaron fragmentos duplicados en dos tercios de 118.000 flujos de GitHub Actions \cite{clones}. En GH-AW, las importaciones permiten reutilizar instrucciones sin copiarlas. Por ello se examinó cómo varía el tamaño del cuerpo al excluir los archivos que declaran importaciones.}
 
+\corr{Los estudios revisados dejan dos preguntas abiertas. ¿Con qué frecuencia se editan juntas las instrucciones y la configuración de un mismo archivo? ¿Cómo varía el volumen de edición del cuerpo entre proyectos con distintos lenguajes principales?}
 \section{Preguntas de investigación}
-\corr{\textbf{RQ1. ¿Con qué frecuencia cambia el cuerpo de los flujos de GH-AW y cuántas líneas se editan?} Separar los ajustes exclusivos de YAML permite medir el volumen y la recurrencia de las ediciones del cuerpo sin atribuirle cambios ajenos.}
+\corr{\textbf{RQ1. ¿Cuánto tiempo transcurre entre ediciones del cuerpo Markdown y cuántas líneas se añaden o eliminan en cada edición?} Para medir estos intervalos se deben distinguir las ediciones del cuerpo de los ajustes exclusivos de YAML.}
 
-\corr{\textbf{RQ2. ¿Cómo varían el tamaño del cuerpo y el volumen de edición según el lenguaje principal del repositorio?} El mismo volumen puede corresponder a archivos de tamaños muy distintos. Comparar ambas medidas ayuda a interpretar las diferencias entre grupos.}
+\corr{\textbf{RQ2. ¿Cómo varían el tamaño del cuerpo y el volumen de edición según el lenguaje principal del repositorio?} Comparar ambas medidas permite examinar si los grupos con cuerpos más extensos también presentan ediciones de mayor tamaño.}
 
 \section{\corr{Metodología}}
-\corr{Diseñamos un estudio observacional longitudinal para medir la evolución de los archivos en su contexto de uso \cite{stol2018}.} La unidad de análisis es la transición entre versiones consecutivas de un mismo archivo Markdown. Una historia agrupa sus estados y una versión enlaza un estado con un commit. El repositorio es la unidad de agregación de \corr{RQ2}.
+\corr{Se realizó un estudio observacional longitudinal \cite{stol2018}. Cada historia reúne las versiones de un archivo, cada una asociada a un commit.} La unidad de análisis es la transición entre versiones consecutivas de un mismo archivo Markdown.
 
 \subsection{Datos y cobertura}
-\corr{Utilizamos GHAW-H v0.1.2, de Valenzuela-Toledo, Kehrer y Panichella\footnote{Datos originales disponibles en \url{https://doi.org/10.5281/zenodo.22084012}.}. Fijamos la revisión \texttt{9ccc840bd7e9} de \texttt{pavtch/GHAW-H} y verificamos las sumas SHA-256 de las cinco tablas antes de integrarlas. El manifiesto del paquete de réplica conserva el identificador completo.} \corr{Incluimos todos los registros.}
+\corr{Los datos provienen de GHAW-H v0.1.2, de Valenzuela-Toledo, Kehrer y Panichella\footnote{\corr{Datos originales disponibles en \url{https://doi.org/10.5281/zenodo.22084012}.}}. El estudio abarcó todos los registros de la revisión \texttt{9ccc840bd7e9} de \texttt{pavtch/GHAW-H}. Antes de integrar las cinco tablas se verificaron sus sumas SHA-256. El manifiesto del paquete de réplica conserva el identificador completo.}
 
-Los commits observados abarcan del 3 de octubre de 2025 al 27 de junio de 2026, en UTC. \corr{Cada una de las 604 historias corresponde a un par distinto de repositorio y ruta.} \corr{GitHub identifica 25 lenguajes principales en 261 repositorios. Conservamos el restante como caso sin lenguaje informado.}
+Los commits observados abarcan del 3 de octubre de 2025 al 27 de junio de 2026, en UTC. \corr{La ruta dentro de cada repositorio permitió identificar los archivos. GitHub informó el lenguaje principal en 261 repositorios, con 25 lenguajes distintos en total. También se incluyó el único proyecto sin ese dato.}
 
 \subsection{\corr{Reconstrucción de las historias}}
-\corr{Vinculamos cada versión con su historia y su instantánea del archivo fuente. Esta última identifica al repositorio. Verificamos que cada versión tuviera exactamente una instantánea de Markdown y una del archivo compilado. Usamos esta última para comprobar la correspondencia y limitamos la comparación textual al archivo fuente.}
+\corr{Tras vincular cada versión con su historia y su repositorio, se comprobó que existieran tanto la copia del archivo fuente como la del compilado. Solo se comparó el texto del primero.} \corr{Los controles incluyeron la unicidad de las claves y la validez de las referencias. En cada historia se revisaron el número declarado de versiones, la continuidad de sus posiciones y la correspondencia entre los enlaces a la versión anterior y a la siguiente.}
 
-\corr{Comprobamos la unicidad de las claves y la existencia de todos los registros referenciados. En cada historia contrastamos el número declarado de versiones con el observado y verificamos que sus posiciones fueran consecutivas. Para formar cada par seguimos el enlace a la versión anterior y exigimos que el enlace inverso volviera al registro de partida dentro de la misma historia. Todos los pares cumplieron estos criterios.}
-
-\corr{El primer estado de cada historia establece la referencia inicial. Al descontar esos 604 estados de las 2.820 versiones obtuvimos 2.216 transiciones. Las 198 historias con una sola versión aportan información sobre tamaño y cobertura, pero carecen de pares comparables.}
+\corr{Al descontar las 604 versiones iniciales de las 2.820 disponibles, se obtuvieron 2.216 transiciones. Los 198 archivos con una sola versión aportaron datos de tamaño y cobertura.}
 
 \subsection{\corr{Identificación y medición de cambios (RQ1)}}
-\corr{Comparamos por separado las líneas del archivo completo, del cuerpo y del encabezado YAML tal como los delimita GHAW-H. El tamaño $L$ cuenta líneas físicas, incluidas las vacías. Conservamos la sangría y los espacios e ignoramos las diferencias entre terminadores de línea. Los delimitadores del encabezado solo se incluyen al medir el archivo completo.}
+\corr{La división de GHAW-H permitió comparar por separado el archivo completo, el cuerpo y el encabezado YAML. El tamaño $L$ incluye las líneas vacías. Se conservaron los espacios y la sangría, sin distinguir entre tipos de salto de línea. Los delimitadores del encabezado solo cuentan para el archivo completo.}
 
-\corr{Para alinear las dos secuencias buscamos el bloque contiguo de líneas idénticas más largo y repetimos la búsqueda a cada lado. En caso de empate elegimos el primer bloque en la versión anterior y luego el primero en la nueva. Permitimos que las líneas repetidas participen en la alineación. Contamos las líneas sin correspondencia de la versión anterior como eliminaciones ($D$) y las de la nueva como adiciones ($A$). Una sustitución aporta una eliminación y una adición.}
+\corr{Para cada par de versiones se buscó la secuencia más larga de líneas consecutivas idénticas. La búsqueda continuó a ambos lados de la secuencia, incluidas las líneas repetidas. En caso de empate, tuvo prioridad la primera coincidencia en la versión anterior y, si el empate persistía, la primera en la nueva.\footnote{\corr{Se usó \texttt{SequenceMatcher} con \texttt{autojunk=False}.}}}
 
-\corr{Definimos el volumen de edición (\textit{churn}) como $C=A+D$ y el crecimiento neto como $\Delta L=A-D$. Verificamos que $\Delta L$ coincidiera con la diferencia de tamaños en cada par. Un cambio efectivo de un componente requiere $C>0$. Al cruzar los dos componentes distinguimos ediciones exclusivas del cuerpo, exclusivas de YAML y conjuntas. Para evaluar la sensibilidad al formato repetimos la detección en el cuerpo tras quitar los espacios en los extremos de cada línea y descartar las líneas vacías.}
+\corr{Las líneas sin correspondencia cuentan como eliminaciones ($D$) si pertenecen a la versión anterior y como adiciones ($A$) si pertenecen a la nueva. Reemplazar una línea por otra cuenta como una eliminación y una adición.} \corr{El volumen de edición (\textit{churn}) suma las líneas añadidas y eliminadas ($C=A+D$). El cambio neto indica cuánto creció o se redujo el texto ($\Delta L=A-D$). Se verificó que $\Delta L$ coincidiera con la diferencia de tamaño entre versiones.}
 
-\corr{Por ejemplo, en el archivo \texttt{daily-repo-status.md} de Apache CloudStack se eliminó la palabra «Daily» del título entre las versiones 3 y 4 de GHAW-H. El cuerpo conservó sus 23 líneas, pero la sustitución produjo $A=D=1$, $C=2$ y $\Delta L=0$. El encabezado también cambió, por lo que clasificamos la transición como conjunta.}
+\corr{Un componente cambió si $C>0$. Las ediciones se clasificaron según afectaran al cuerpo, al encabezado o a ambos. Para evaluar la influencia del formato, se repitió la comparación del cuerpo sin líneas vacías ni espacios en los extremos de cada línea.}
+
+\corr{Por ejemplo, en el archivo \texttt{daily-repo-status.md} de Apache CloudStack se eliminó la palabra «Daily» del título entre las versiones 3 y 4 de GHAW-H. El cuerpo conservó sus 23 líneas, pero la sustitución produjo $A=D=1$, $C=2$ y $\Delta L=0$. El encabezado también cambió, por lo que se clasificó la transición como conjunta.}
 
 \subsection{\corr{Tiempo entre ediciones (RQ1)}}
-\corr{En cada historia seleccionamos las versiones que modificaron el cuerpo. Restamos las fechas de sus commits consecutivos en esa selección y expresamos los intervalos en días de 24 horas. Las revisiones exclusivas de YAML no reinician el intervalo. Mantuvimos el orden de los enlaces y verificamos que todos los intervalos fueran positivos.}
+\corr{El intervalo entre dos ediciones del cuerpo se midió en días de 24 horas a partir de las fechas de los commits correspondientes. Los ajustes exclusivos de YAML no reinician el intervalo. Se respetó el orden de los enlaces y se comprobó que todos los intervalos fueran positivos.}
 
-\corr{Una historia con $k$ cambios del cuerpo aporta $k-1$ intervalos si $k\geq 2$. Así, las historias más activas pesan más en la distribución conjunta. Para evaluar cuánto influye esta ponderación calculamos también la mediana de los intervalos de cada historia y luego la mediana de esos valores.}
+\corr{Una historia con $k\geq 2$ ediciones aporta $k-1$ intervalos. Para dar igual peso a cada historia, también se calculó la mediana de las medianas por historia.}
 
 \subsection{\corr{Comparación entre repositorios (RQ2)}}
-\corr{Calculamos dos medidas por repositorio. Para el tamaño tomamos la mediana de las líneas del cuerpo en la última versión de cada historia. Para el volumen tomamos la mediana de $C$ entre todas sus transiciones con cambios del cuerpo. Un repositorio sin tales cambios contribuye al tamaño y queda fuera del cálculo de volumen. Luego obtuvimos la mediana de cada medida por lenguaje principal. Así, cada repositorio elegible aporta un valor al grupo, aunque contenga numerosos flujos.}
+\corr{El análisis partió de dos medidas por repositorio. Para el tamaño se tomó la mediana de las líneas del cuerpo en la última versión de cada archivo. Para el volumen se usó la mediana de $C$ entre las ediciones del cuerpo. Los repositorios sin ediciones solo aportaron datos de tamaño. Por último, se obtuvo la mediana de cada medida por lenguaje.}
 
-\corr{Presentamos los seis grupos con más repositorios y conservamos el desglose completo en el paquete. Repetimos el análisis sin Pulumi, la organización con más repositorios. Por separado, recalculamos el tamaño sin las últimas versiones que declaran la clave \texttt{imports} al inicio de una línea del encabezado. Si un repositorio perdió todas sus historias, lo excluimos de ese cálculo.}
+\corr{El artículo presenta los seis grupos más numerosos. El desglose completo figura en el paquete de réplica.}
 
-\corr{Calculamos cuartiles por interpolación lineal. Las cajas abarcan de $Q_1$ a $Q_3$ y marcan la mediana. Los bigotes llegan al dato más lejano a cada lado dentro de $1{,}5$ rangos intercuartílicos desde la caja. Los círculos representan los atípicos, incluidos en todos los cálculos.}
+\corr{Pulumi fue la organización con mayor presencia en el estudio. Para evaluar su influencia, se repitió el análisis global y por lenguaje sin sus 52 repositorios.} \corr{Por separado, se recalculó el tamaño sin los archivos cuya última versión declaraba \texttt{imports:} al inicio de una línea del encabezado. Se excluyeron del cálculo los repositorios que quedaron sin archivos.}
+
+\corr{Las distribuciones se resumieron mediante medianas y cuartiles calculados por interpolación lineal, sin descartar los valores atípicos.}
+\IfFileExists{\figcambios}{\corr{Las cajas abarcan de $Q_1$ a $Q_3$ y marcan la mediana. Los bigotes llegan al valor observado más extremo dentro de 1,5 rangos intercuartílicos desde cada borde.}}{}
 
 \section{\corr{Resultados}}
 \subsection{\corr{Frecuencia y magnitud de las ediciones (RQ1)}}
-Se observó al menos un cambio efectivo del cuerpo en 298 de las 604 historias (49,3\%) y en 151 de los 262 repositorios (57,6\%). Entre las 406 historias multiversión, 298 modifican el cuerpo (73,4\%). \corr{De estas últimas, 110 lo modifican una sola vez y 188 lo hacen al menos dos veces.}
+Se observó al menos un cambio efectivo del cuerpo en 298 de las 604 historias (49,3\%) y en 151 de los 262 repositorios (57,6\%). \corr{Al considerar solo las 406 historias con más de una versión, la proporción alcanza el 73,4\,\%. En 110 historias el cuerpo cambió una vez y en 188 cambió al menos dos veces.}
 
 \begin{table}[!ht]
 \centering
@@ -127,95 +128,106 @@ Ambos & 570 & 25,7\,\% & 14 [5,25--40]\\
 \raggedright Se indica la mediana de líneas editadas y, entre corchetes, los cuartiles primero y tercero. Los porcentajes se redondean por separado.
 \end{table}
 
-\corr{La Tabla~\ref{tab:pares} muestra que más de la mitad de las revisiones efectivas se limitaron a YAML. En otras dos transiciones solo cambiaron los terminadores de línea.} El cuerpo cambia en 954 transiciones \corr{(43,1\,\% del total)} y la configuración en 1.830. \corr{Tras descartar líneas vacías y espacios en los extremos, persisten 923 de los 954 cambios del cuerpo (96,8\,\%).}
+\corr{De las 2.216 transiciones, dos presentaron diferencias en el texto almacenado que no alteraron la secuencia de líneas. La Tabla~\ref{tab:pares} reúne las otras 2.214. En más de la mitad solo cambió el encabezado YAML. En total, el cuerpo cambió en 954 transiciones (43,1\,\% de las 2.216) y el encabezado en 1.830. Al ignorar las líneas vacías y los espacios al principio y al final de cada línea, aún se detectaron 923 de las 954 ediciones del cuerpo (96,8\,\%).}
 
-\corr{El volumen mediano del cuerpo es mayor en las ediciones conjuntas (14 líneas) que en las exclusivas del cuerpo (8).} Para las 954 transiciones efectivas del cuerpo, las medianas son $A=7$, $D=3$, $C=11$ \corr{[$Q_1=4$, $Q_3=31{,}75$]} y $\Delta L=+2$. \corr{Las medianas se calculan por separado.}
+\corr{La mediana de líneas editadas en el cuerpo fue de 14 cuando también cambió el encabezado y de 8 cuando solo se modificó el cuerpo.} Para las 954 transiciones efectivas del cuerpo, las medianas son $A=7$, $D=3$, $C=11$ \corr{[$Q_1=4$, $Q_3=31{,}75$]} y $\Delta L=+2$. \corr{Las medianas se calculan por separado.}
 
+\IfFileExists{\figcambios}{
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=\columnwidth]{figuras/boxplot_cambios.png}
 \caption{Líneas añadidas, eliminadas y churn del cuerpo en 954 transiciones efectivas. (a) Detalle de 0 a 80 líneas. \corr{(b) Rango completo hasta el máximo de 606 líneas editadas.}}
 \label{fig:churn}
-\end{figure}
+\end{figure}}{}
 
-\corr{El volumen de edición alcanza 606 líneas (Fig.~\ref{fig:churn}).} En el cuerpo, 579 cambios aumentan el tamaño, 146 lo reducen y 229 lo conservan pese a modificar líneas. Se añadieron 18.388 líneas y se eliminaron 11.190.
+\corr{El volumen de edición alcanza 606 líneas\IfFileExists{\figcambios}{ (Fig.~\ref{fig:churn})}{}.} En el cuerpo, 579 cambios aumentan el tamaño, 146 lo reducen y 229 lo conservan pese a modificar líneas. Se añadieron 18.388 líneas y se eliminaron 11.190.
 
-\corr{Las 188 historias con cambios repetidos aportaron 656 intervalos. En 180 de ellos hubo al menos una versión intermedia sin cambios del cuerpo. La mediana conjunta fue de 2,44 días [$Q_1=0{,}17$, $Q_3=11{,}10$]. Al dar el mismo peso a cada historia, la mediana ascendió a 4,91 días [$Q_1=1{,}23$, $Q_3=16{,}27$].}
+\corr{Las 188 historias con cambios repetidos aportaron 656 intervalos. En 180 de ellos hubo al menos una versión intermedia sin cambios del cuerpo. Para los 656 intervalos, la mediana fue de 2,44 días [$Q_1=0{,}17$, $Q_3=11{,}10$]. Al dar el mismo peso a cada historia, la mediana ascendió a 4,91 días [$Q_1=1{,}23$, $Q_3=16{,}27$].}
 
 \subsection{\corr{Tamaño y volumen de edición por lenguaje (RQ2)}}
-En las 604 últimas versiones, la mediana de tamaño del archivo es 143,5 líneas \corr{[58--235]}, la del cuerpo 85,5 \corr{[23--173]} y la del YAML 35 \corr{[22--62]}. Las medianas de componentes no se suman. \corr{En los seis grupos de la Tabla~\ref{tab:lenguaje}, la mediana del cuerpo varía de 1 a 225 líneas.}
+En las 604 últimas versiones, la mediana de tamaño del archivo es 143,5 líneas \corr{[58--235]}, la del cuerpo 85,5 \corr{[23--173]} y la del YAML 35 \corr{[22--62]}. \corr{La mediana del archivo completo no necesariamente coincide con la suma de las medianas de sus componentes.} \corr{En los seis grupos de la Tabla~\ref{tab:lenguaje}, la mediana del cuerpo varía de 1 a 225 líneas.}
 
 \begin{table}[!ht]
 \centering
-\caption{Medianas de medianas por repositorio. \corr{La última columna excluye historias con importaciones declaradas.}}
+\caption{\corr{Tamaño y volumen de edición del cuerpo en líneas. Cada grupo se resume con la mediana de los valores por repositorio.}}
 \label{tab:lenguaje}
-\footnotesize
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
-Contexto & $N/n$ & $L$ cuerpo & $C$ cuerpo & \corr{$L$ sin imp. ($N'$)}\\
+\corr{Grupo} & $N/n$ & \corr{$n/N$ (\%)} & \corr{$L$} & \corr{$C$} & \corr{$L$ sin imp. ($N'$)}\\
 \midrule
-TypeScript & 52/33 & 58,25 & 14 & \corr{73 (45)}\\
-Go & 41/11 & 1 & 8 & \corr{77 (13)}\\
-C\# & 32/25 & 118 & 15 & \corr{125,5 (28)}\\
-Python & 29/17 & 112 & 10,5 & \corr{112 (23)}\\
-Makefile & 21/1 & 1 & 4 & \corr{122 (1)}\\
-F\# & 18/14 & 225 & 14 & \corr{225 (18)}\\
+TypeScript & 52/33 & \corr{63,5} & 58,25 & 14 & \corr{73 (45)}\\
+Go & 41/11 & \corr{26,8} & 1 & 8 & \corr{77 (13)}\\
+C\# & 32/25 & \corr{78,1} & 118 & 15 & \corr{125,5 (28)}\\
+Python & 29/17 & \corr{58,6} & 112 & 10,5 & \corr{112 (23)}\\
+Makefile & 21/1 & \corr{4,8} & 1 & 4 & \corr{122 (1)}\\
+F\# & 18/14 & \corr{77,8} & 225 & 14 & \corr{225 (18)}\\
 \bottomrule
 \end{tabular*}
 \par\smallskip
 \begin{minipage}{\columnwidth}\footnotesize
-\corr{$N$ cuenta todos los repositorios del grupo, $n$ los que aportan cambios del cuerpo y $N'$ los que conservan historias tras la exclusión.} \corr{Se calcula $L$ sobre $N$ y $C$ sobre $n$.}
+\corr{$N$ indica el total de repositorios y $n$ cuántos registraron ediciones del cuerpo. Se calculó $L$ sobre $N$ y $C$ sobre $n$. La columna «$L$ sin imp.» muestra el tamaño tras excluir los archivos con importaciones declaradas. $N'$ indica cuántos repositorios quedaron.}
 \end{minipage}
 \end{table}
 
+\IfFileExists{\figlenguajes}{
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=\columnwidth]{figuras/boxplot_lenguajes.png}
 \caption{Tamaño del cuerpo por contexto: una mediana de últimas versiones por repositorio. $N$ indica repositorios. \corr{En Makefile y F\#, los cuartiles coinciden y la caja se reduce a una línea.}}
 \label{fig:lenguaje}
-\end{figure}
+\end{figure}}{}
 
-\corr{Go y Makefile comparten una mediana de una línea, aunque Go presenta mayor dispersión intercuartílica (Fig.~\ref{fig:lenguaje}). TypeScript y F\# coinciden en 14 líneas editadas pese a sus distintos tamaños.} Makefile tiene solo un repositorio con cambios del cuerpo.
+\corr{El porcentaje de repositorios con ediciones del cuerpo va del 4,8\,\% en Makefile al 78,1\,\% en C\#. Solo un repositorio aporta datos de volumen en Makefile. TypeScript y F\# comparten una mediana de 14 líneas editadas pese a sus diferencias de tamaño\IfFileExists{\figlenguajes}{ (Fig.~\ref{fig:lenguaje})}{}.}
 
-\corr{De las 604 versiones finales, 218 declaran importaciones, entre ellas las 96 con cuerpo de una línea, todas de Pulumi. Al excluir las 218 quedan 386 historias en 192 repositorios. La mediana de Go sube a 77 líneas y la de Python permanece en 112.}
+\corr{La clave \texttt{imports:} aparecía en 218 de las 604 últimas versiones. Entre ellas estaban los 96 archivos con cuerpos de una sola línea, todos de Pulumi. Al excluir los 218 archivos, quedaron 386 historias en 192 repositorios. La mediana del tamaño del cuerpo subió a 77 líneas en Go y se mantuvo en 112 en Python.}
 
-\corr{Sin los 52 repositorios de Pulumi, Go conserva 13 de 41 repositorios. La mediana de tamaño sube de 1 a 77 líneas y la de volumen se mantiene en 8.}
+\corr{Al excluir únicamente los 52 repositorios de Pulumi, quedaron 13 de los 41 repositorios de Go. En este grupo, la mediana del tamaño del cuerpo pasó de 1 a 77 líneas y la del volumen de edición se mantuvo en 8.}
 
 \section{\corr{Discusión}}
-\corr{\textit{Qué cuenta como revisión de instrucciones.} Si un equipo usara cada cambio del archivo como señal de una revisión del cuerpo, incluiría 1.260 modificaciones exclusivas de YAML. Si exigiera que variase el tamaño del cuerpo, perdería 229 de sus 954 ediciones (24,0\,\%). Ambos errores se evitan al comparar las líneas por componente. Un informe de revisión podría identificar por separado los cambios de configuración y de texto y señalar los casos que requieren revisar ambos componentes (570 en el corpus).}
+\corr{Si cada cambio de líneas del archivo se interpretara como una edición del cuerpo, se incluirían por error 1.260 ajustes exclusivos de YAML. Por otra parte, si solo se midiera el tamaño del cuerpo, pasarían inadvertidas 229 de sus 954 ediciones (24,0\,\%). En ellas se añadieron tantas líneas como se eliminaron.}
 
-\corr{El predominio de las adiciones concuerda con lo observado en archivos de contexto \cite{agentreadmes}. Sin embargo, los intervalos de GH-AW miden el tiempo entre dos cambios del cuerpo, mientras que un intervalo entre commits del archivo puede terminar con un ajuste de configuración. La mediana de 2,44 días describe un intervalo típico del corpus. La de 4,91 días resume el intervalo típico de cada historia con cambios repetidos.}
+\corr{En 570 transiciones cambiaron ambos componentes. Una herramienta de revisión podría mostrar los cambios por separado para facilitar, por ejemplo, la comprobación de los permisos que requiere una nueva instrucción. Queda por evaluar su utilidad en la práctica.}
 
-\corr{\textit{Dónde residen las instrucciones.} El caso de Go ilustra el riesgo de interpretar un cuerpo breve como una tarea sencilla. Una especificación puede delegar parte de la tarea en archivos compartidos. Los 96 cuerpos de una línea desaparecen tanto al excluir Pulumi como al excluir las importaciones. Por tanto, los dos análisis comparten observaciones y no permiten aislar el efecto de cada factor. En Makefile, por ejemplo, la mediana de 122 líneas tras la exclusión describe un único repositorio. Compararla con la de un grupo completo sería engañoso.}
+\corr{En este estudio se añadieron más líneas de las que se eliminaron, tal como observaron Chatlatanagulchai et al. en los archivos de contexto \cite{agentreadmes}. Los tiempos entre ediciones son más difíciles de comparar. Un commit puede modificar solo el encabezado, mientras que aquí el intervalo se midió entre dos cambios del cuerpo.} \corr{La mediana de 2,44 días refleja en mayor medida el ritmo de los archivos más activos. Al dar el mismo peso a cada historia con ediciones repetidas, la mediana sube a 4,91 días.}
 
-\corr{La influencia de Pulumi depende también de la unidad de análisis. Sus 52 repositorios representan casi una quinta parte del corpus, pero solo aportan 10 de las 2.214 transiciones efectivas. Por eso, aunque excluirlos cambia el tamaño típico en Go, la proporción global de revisiones exclusivas de YAML apenas varía, de 56,9\,\% a 57,1\,\% (1.258 de 2.204). El volumen mediano del cuerpo se mantiene en 11 líneas.}
+\corr{Un cuerpo breve puede importar instrucciones extensas. Los 96 archivos con cuerpos de una línea pertenecen a Pulumi y declaran \texttt{imports:}. Como ambas exclusiones retiran esos archivos, no se puede separar la influencia de cada factor. En Makefile, la mediana de 122 líneas tras excluir importaciones describe un único repositorio.}
+
+\corr{Pulumi aporta casi una quinta parte de los repositorios, pero solo 10 de las 2.214 transiciones con cambios de líneas. Al excluirla cambia el tamaño típico en Go, mientras que la proporción global de cambios exclusivos de YAML apenas pasa del 56,9\,\% al 57,1\,\% (1.258 de 2.204). La mediana del volumen de edición se mantiene en 11 líneas.}
 
 \section{Limitaciones y amenazas a la validez}
 \subsection{Validez de constructo}
-Las líneas físicas miden volumen textual, no importancia semántica, claridad, calidad ni esfuerzo. Una reformulación o un cambio de indentación puede elevar $C$ sin modificar el comportamiento. \corr{En sentido inverso, eliminar la sangría en el análisis de sensibilidad puede ocultar cambios de estructura. El ejemplo de CloudStack muestra que incluso un cambio de título cuenta como edición del cuerpo.}
+Las líneas físicas miden volumen textual, no importancia semántica, claridad, calidad ni esfuerzo. Una reformulación o un cambio de indentación puede elevar $C$ sin modificar el comportamiento. \corr{Quitar la sangría puede ocultar cambios en la estructura del texto. El ejemplo de CloudStack muestra que incluso un cambio de título cuenta como edición del cuerpo.}
 
-\corr{Nugroho et al. mostraron que el algoritmo de comparación puede alterar las medidas de volumen en proyectos Java \cite{diff}. Nuestra alineación es reproducible, pero no garantiza el mínimo número de operaciones.} Las importaciones externas limitan la interpretación del tamaño y de la estabilidad local. \corr{Detectamos la declaración de importaciones sin resolver sus dependencias ni reconstruir el texto que recibe el agente.}
+\corr{Nugroho et al. mostraron que el algoritmo de comparación puede alterar las medidas de volumen en proyectos Java \cite{diff}. El método utilizado puede contar más adiciones y eliminaciones de las estrictamente necesarias para pasar de una versión a otra.}
+
+Las importaciones externas limitan la interpretación del tamaño y de la estabilidad local. \corr{La búsqueda de \texttt{imports:} en el encabezado puede omitir otros mecanismos de reutilización, como las importaciones en tiempo de ejecución desde el cuerpo.\footnote{\corr{Mecanismos de importación de GH-AW en \url{https://github.github.io/gh-aw/reference/imports/}.}} El análisis se limita al texto local y no reconstruye las instrucciones que recibe el agente.}
 
 \subsection{Validez interna y temporal}
-El diseño no controla tareas, herramientas, tamaño del proyecto, popularidad ni políticas de mantenimiento. \corr{El lenguaje principal puede simplificar la composición de proyectos políglotas. Por tanto, las diferencias observadas entre grupos no permiten atribuir al lenguaje un efecto causal.}
+El diseño no controla tareas, herramientas, tamaño del proyecto, popularidad ni políticas de mantenimiento. \corr{Se desconoce quién realizó cada cambio. Además, un proyecto puede usar varios lenguajes. Las diferencias entre grupos no permiten atribuir un efecto causal al lenguaje principal.}
 
-\corr{Los enlaces entre versiones describen el orden observado y no garantizan que se hayan recuperado todas las ramas o revisiones de Git.} La mediana entre primera y última versión es 36,26 días en las 406 historias multiversión. \corr{El seguimiento termina en la última versión observada, aunque el archivo pueda cambiar después. Esta censura y las distintas ventanas de observación impiden interpretar los intervalos como una tasa mensual de mantenimiento.}
+\corr{Los enlaces entre versiones no garantizan que se hayan recuperado todas las ramas o revisiones de Git. En las 406 historias con varias versiones, la mediana del tiempo entre la primera y la última fue de 36,26 días. Dado que el seguimiento varía entre archivos y puede dejar fuera cambios posteriores, no se estimaron tasas mensuales ni se predijeron futuras ediciones.}
 
 \subsection{Validez externa y de las conclusiones}
-\corr{GHAW-H recoge proyectos públicos que adoptaron GH-AW de forma temprana.} \corr{La selección de repositorios limita la generalización de los estudios de GitHub \cite{perils}. En particular, desconocemos si los proyectos privados o los flujos sin archivo compilado siguen patrones similares.}
+\corr{GHAW-H recoge proyectos públicos que adoptaron GH-AW de forma temprana.} \corr{La selección de repositorios limita la generalización de los estudios de GitHub \cite{perils}. En particular, se desconoce si los proyectos privados o los flujos sin archivo compilado siguen patrones similares.}
 
-Las observaciones de una historia o repositorio están correlacionadas. \corr{La agregación por repositorio reduce el peso de proyectos con muchos flujos, pero persisten dependencias dentro de una organización y posibles plantillas compartidas.} Las 604 últimas versiones tienen 497 textos completos distintos. Los tamaños de grupos y los subconjuntos con cambios son desiguales. \corr{Las diferencias entre medianas describen el corpus y no constituyen pruebas de significación estadística.}
+Las observaciones de una historia o repositorio están correlacionadas. \corr{La comparación por repositorio limita el peso de los proyectos con muchos flujos, aunque varios pueden compartir organización o plantillas.} Las 604 últimas versiones tienen 497 textos completos distintos. \corr{Para evaluar la estabilidad de los resultados se excluyó a Pulumi y, en un análisis separado, a los archivos con importaciones declaradas. Aun así, pueden persistir dependencias entre proyectos.}
+
+\corr{La comparación es descriptiva. Los grupos tienen tamaños distintos y las medianas del volumen de edición no muestran cuánto varían los valores dentro de cada grupo.}
 
 \section{\corr{Conclusiones}}
-\corr{En el 56,9\,\% de las revisiones efectivas solo cambió la configuración. Aun así, en el 73,4\,\% de las historias con varias versiones se editó el cuerpo al menos una vez. Ambas observaciones son compatibles porque cada archivo puede acumular varias revisiones de configuración.}
+\corr{El 56,9\,\% de las revisiones con cambios de líneas afectó solo al YAML. Aun así, en el 73,4\,\% de los archivos con varias versiones se editó el cuerpo. La mediana fue de 11 líneas por edición y, en los archivos con cambios repetidos, de 2,44 días entre ediciones.}
 
-\corr{Separar los componentes y medir adiciones y eliminaciones permitió identificar ediciones que el crecimiento neto ocultaba. Para comparar proyectos recomendamos informar, junto al lenguaje, cuántos archivos declaran importaciones y cuántos repositorios pertenecen a una misma organización. Un estudio posterior podría reconstruir las dependencias importadas para determinar qué cambios del texto ejecutado quedan fuera de la historia local.}
+\corr{En Go, al excluir los repositorios de Pulumi, la mediana del tamaño del cuerpo pasó de 1 a 77 líneas. La del volumen de edición, en cambio, se mantuvo en 8. Al comparar proyectos conviene informar qué organizaciones están representadas y cuántos archivos declaran importaciones.}
+
+\corr{Comparar por separado las líneas del cuerpo y del encabezado permite identificar tanto los ajustes exclusivos de configuración como las ediciones de instrucciones que el tamaño del archivo oculta.}
 
 \section{\corr{Paquete de réplica}}
-\corr{La versión \texttt{1.0.0} del paquete incluye los scripts de descarga y análisis, el manifiesto de GHAW-H y las métricas utilizadas en las tablas y figuras. Las comprobaciones de sensibilidad se guardan en \texttt{sensitivity.json}. El DOI general de Zenodo reúne las versiones publicadas del paquete.}
+% Verificar el registro de la versión 1.0.0 y sensitivity.json antes de entregar.
+\corr{La versión \texttt{1.0.0} incluye los scripts, el manifiesto de GHAW-H, las métricas y los análisis de sensibilidad (\texttt{sensitivity.json}). El DOI de Zenodo reúne las versiones del paquete.}
 
 \begin{flushleft}\footnotesize
-\textbf{GitHub}\par\mbox{\GitHubReplica}\par\smallskip
+\textbf{GitHub}\par\GitHubReplica\par\smallskip
 \textbf{Zenodo}\par\corr{\ZenodoReplica}
 \end{flushleft}
 
@@ -242,6 +254,6 @@ K.-J. Stol and B. Fitzgerald, ``The ABC of Software Engineering Research,'' \tex
 \corr{Y. S. Nugroho, H. Hata, and K. Matsumoto, ``How different are different diff algorithms in Git? Use -{}-histogram for code changes,'' \textit{Empir. Softw. Eng.}, vol. 25, pp. 790--823, 2020, \doi{10.1007/s10664-019-09772-z}.}
 
 \bibitem{perils}
-\corr{E. Kalliamvakou, L. Singer, G. Gousios, D. M. German, K. Blincoe, and D. Damian, ``The promises and perils of mining GitHub,'' in \textit{Proc. 11th Working Conf. Mining Software Repositories (MSR)}, 2014, pp. 92--101, \doi{10.1145/2597073.2597074}.}
+\corr{E. Kalliamvakou, G. Gousios, K. Blincoe, L. Singer, D. M. German, and D. Damian, ``The promises and perils of mining GitHub,'' in \textit{Proc. 11th Working Conf. Mining Software Repositories (MSR)}, 2014, pp. 92--101, \doi{10.1145/2597073.2597074}.}
 \end{thebibliography}
 \end{document}
